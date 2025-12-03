@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Previous head content remains the same until the script section -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTrace Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Previous styles remain the same -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <style>
+        * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+    
+    :root {
+        --primary-blue: #1e88e5;
+        --white: #ffffff;
+        --light-blue: rgba(60, 139, 208, 0.667);
+        --hover-blue: #54a3e4;
+        --text-primary: #2c3e50;
+        --text-secondary: #607d8b;
+        --success: #22c55e;
+        --danger: #ef4444;
+    }
+    
+    body {
+        background-color: #f8fafc;
+        min-height: 100vh;
+    }
+    
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 280px;
+        background: var(--white);
+        padding: 24px;
+        box-shadow: 0 0 20px rgba(30, 136, 229, 0.1);
+        border-right: 1px solid rgba(30, 136, 229, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1000;
+    }
+    
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 40px;
+        padding: 0 12px;
+    }
+    
+    .logo-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--primary-blue);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-weight: bold;
+        font-size: 24px;
+        box-shadow: 0 8px 16px rgba(30, 136, 229, 0.25);
+        transition: transform 0.3s ease;
+    }
+    
+    .logo-icon:hover {
+        transform: scale(1.05);
+    }
+    
+    .logo-text {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.5px;
+        background: linear-gradient(45deg, var(--primary-blue), #64b5f6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .logo-subtitle {
+        font-size: 14px;
+        color: var(--primary-blue);
+        font-weight: 500;
+        opacity: 0.9;
+    }
+    
+    .menu-item {
+        display: flex;
+        align-items: center;
+        padding: 16px 20px;
+        margin: 8px 0;
+        border-radius: 14px;
+        cursor: pointer;
+        color: var(--text-secondary);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 500;
+        gap: 18px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .menu-item:before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 0;
+        background: var(--primary-blue);
+        opacity: 0.1;
+        transition: width 0.3s ease;
+    }
+    
+    .menu-item:hover:before {
+        width: 100%;
+    }
+    
+    .menu-item i {
+        font-size: 18px;
+        width: 24px;
+        text-align: center;
+        flex-shrink: 0;
+        transition: transform 0.3s ease;
+    }
+    
+    .menu-item:hover i {
+        transform: scale(1.1);
+        color: var(--primary-blue);
+    }
+    
+    .menu-item span {
+        flex: 1;
+        white-space: nowrap;
+        transition: color 0.3s ease;
+    }
+    
+    .menu-item.active {
+        background: linear-gradient(45deg, var(--primary-blue), #64b5f6);
+        color: var(--white);
+        box-shadow: 0 4px 15px rgba(72, 147, 217, 0.852);
+    }
+    
+    .menu-item.active i {
+        color: var(--white);
+    }
+    
+    .main-content {
+            margin-left: 280px;
+            padding: 40px;
+            max-width: 1600px;
+            background: linear-gradient(135deg, #f6f9fc 0%, #f1f5f9 100%);
+            min-height: 100vh;
+        }
+
+        .formulation-form {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .formulation-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #3c84b7;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .form-control:focus {
+            border-color: #64b5f6;
+            outline: none;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background: #64b5f6;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ff4444;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .formulation-details {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .tab-container {
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            border-bottom: 2px solid #64b5f6;
+            color: #64b5f6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #64b5f6;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-draft {
+            background: #e9ecef;
+            color: #64b5f6;
+        }
+
+        .edit-mode {
+            background: #f8f9fa;
+        }
+        /* All previous styles remain the same */
+        .alert {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const addFormulationBtn = document.getElementById('addFormulationBtn');
+            const viewFormulationsBtn = document.getElementById('viewFormulationsBtn');
+            const formulationForm = document.getElementById('formulationForm');
+            const formulationList = document.getElementById('formulationList');
+            const saveBtn = document.getElementById('saveBtn');
+            const formulations = JSON.parse(localStorage.getItem('formulations')) || [];
+            let editingIndex = -1;
+
+            // Display alert message
+            function showAlert(message, type) {
+                const alert = document.getElementById('alert');
+                alert.textContent = message;
+                alert.className = `alert alert-${type}`;
+                alert.style.display = 'block';
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 3000);
+            }
+
+            // Render formulations table
+            function renderFormulations() {
+                const tbody = document.querySelector('tbody');
+                tbody.innerHTML = '';
+
+                formulations.forEach((formulation, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${formulation.productName}</td>
+                        <td>${formulation.dosageForm}</td>
+                        <td>${formulation.strength}</td>
+                        <td><span class="status-badge ${formulation.status === 'Active' ? 'status-active' : 'status-draft'}">${formulation.status}</span></td>
+                        <td>
+                            <button class="btn btn-primary" onclick="handleEdit(${index})">Edit</button>
+                            <button class="btn btn-danger" onclick="handleDelete(${index})">Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Save formulation
+            function saveFormulation(e) {
+                e.preventDefault();
+                const formData = {
+                    productName: document.getElementById('productName').value,
+                    dosageForm: document.getElementById('dosageForm').value,
+                    strength: document.getElementById('strength').value,
+                    batchSize: document.getElementById('batchSize').value,
+                    temperature: document.getElementById('temperature').value,
+                    status: 'Draft'
+                };
+
+                if (!formData.productName || !formData.strength || !formData.batchSize) {
+                    showAlert('Please fill in all required fields', 'error');
+                    return;
+                }
+
+                if (editingIndex === -1) {
+                    // Add new formulation
+                    formulations.push(formData);
+                    showAlert('Formulation added successfully', 'success');
+                } else {
+                    // Update existing formulation
+                    formulations[editingIndex] = formData;
+                    showAlert('Formulation updated successfully', 'success');
+                    editingIndex = -1;
+                }
+
+                localStorage.setItem('formulations', JSON.stringify(formulations));
+                renderFormulations();
+                resetForm();
+            }
+
+            // Reset form
+            function resetForm() {
+                document.getElementById('productName').value = '';
+                document.getElementById('dosageForm').value = 'Tablet';
+                document.getElementById('strength').value = '';
+                document.getElementById('batchSize').value = '';
+                document.getElementById('temperature').value = '';
+                saveBtn.textContent = 'Save Formulation';
+                editingIndex = -1;
+            }
+
+            // Edit formulation
+            window.handleEdit = function(index) {
+                const formulation = formulations[index];
+                document.getElementById('productName').value = formulation.productName;
+                document.getElementById('dosageForm').value = formulation.dosageForm;
+                document.getElementById('strength').value = formulation.strength;
+                document.getElementById('batchSize').value = formulation.batchSize;
+                document.getElementById('temperature').value = formulation.temperature;
+                
+                editingIndex = index;
+                saveBtn.textContent = 'Update Formulation';
+                
+                formulationForm.classList.add('active');
+                formulationList.style.display = 'none';
+                addFormulationBtn.classList.add('active');
+                viewFormulationsBtn.classList.remove('active');
+            };
+
+            // Delete formulation
+            window.handleDelete = function(index) {
+                if (confirm('Are you sure you want to delete this formulation?')) {
+                    formulations.splice(index, 1);
+                    localStorage.setItem('formulations', JSON.stringify(formulations));
+                    renderFormulations();
+                    showAlert('Formulation deleted successfully', 'success');
+                }
+            };
+
+            // Save as draft
+            window.saveAsDraft = function() {
+                const formData = {
+                    productName: document.getElementById('productName').value,
+                    dosageForm: document.getElementById('dosageForm').value,
+                    strength: document.getElementById('strength').value,
+                    batchSize: document.getElementById('batchSize').value,
+                    temperature: document.getElementById('temperature').value,
+                    status: 'Draft'
+                };
+
+                formulations.push(formData);
+                localStorage.setItem('formulations', JSON.stringify(formulations));
+                renderFormulations();
+                resetForm();
+                showAlert('Formulation saved as draft', 'success');
+            };
+
+            // Event listeners
+            addFormulationBtn.addEventListener('click', function() {
+                formulationForm.classList.add('active');
+                formulationList.style.display = 'none';
+                addFormulationBtn.classList.add('active');
+                viewFormulationsBtn.classList.remove('active');
+                resetForm();
+            });
+
+            viewFormulationsBtn.addEventListener('click', function() {
+                formulationForm.classList.remove('active');
+                formulationList.style.display = 'block';
+                viewFormulationsBtn.classList.add('active');
+                addFormulationBtn.classList.remove('active');
+                renderFormulations();
+            });
+
+            saveBtn.addEventListener('click', saveFormulation);
+
+            // Initial render
+            renderFormulations();
+        });
+    </script>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">M</div>
+            <div>
+                <div class="logo-text">MedTrace</div>
+                <div class="logo-subtitle">Manufacturer Portal</div>
+            </div>
+        </div>
+        <div class="menu-item " onclick="window.location.href = 'mdashboard.html';">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+        </div>
+        <div class="menu-item" onclick="window.location.href = 'mship.html';">
+            <i class="fas fa-truck"></i>
+            <span>Shipments</span>
+        </div>
+        <div class="menu-item" onclick="window.location.href = 'mprofile.html';">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </div>
+        <div class="menu-item active" onclick="window.location.href = 'mforumaltions.html';">
+            <i class="fas fa-pills"></i>
+            <span>Formulation</span>
+        </div>
+        <div class="menu-item" onclick="window.location.href = 'mnotification.html';">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+        </div>
+    </div>
+    <!-- Previous sidebar content remains the same -->
+    <div class="main-content">
+        <div id="alert" class="alert"></div>
+        
+        <div class="tab-container">
+            <button id="addFormulationBtn" class="tab-button active">Add Formulation</button>
+            <button id="viewFormulationsBtn" class="tab-button">View Formulations</button>
+        </div>
+
+        <div id="formulationForm" class="formulation-form active">
+            <h2 style="margin-bottom: 20px; color: #64b5f6;">New Product Formulation</h2>
+            
+            <div class="form-group">
+                <label>Product Name *</label>
+                <input type="text" id="productName" class="form-control" placeholder="Enter product name" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label>Dosage Form *</label>
+                    <select id="dosageForm" class="form-control" required>
+                        <option>Tablet</option>
+                        <option>Capsule</option>
+                        <option>Suspension</option>
+                        <option>Solution</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Strength *</label>
+                    <input type="text" id="strength" class="form-control" placeholder="e.g., 500mg" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Batch Size *</label>
+                    <input type="text" id="batchSize" class="form-control" placeholder="Number of units" required>
+                </div>
+            </div>
+
+            <h3 style="margin: 20px 0; color: #64b5f6;">Quality Control Parameters</h3>
+            <div class="form-group">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label>Temperature</label>
+                        <input type="text" id="temperature" class="form-control" placeholder="Acceptable range">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button id="saveBtn" class="btn btn-primary">Save Formulation</button>
+                <button class="btn btn-secondary" onclick="saveAsDraft()">Save as Draft</button>
+            </div>
+        </div>
+
+        <div id="formulationList" class="formulation-details" style="display: none;">
+            <h3 style="color: #64b5f6;">Previously Saved Formulations</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Form</th>
+                        <th>Strength</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Paracetamol</td>
+                        <td>Tablet</td>
+                        <td>500mg</td>
+                        <td><span class="status-badge status-draft">Draft</span></td>
+                        <td>
+                            <button class="btn btn-primary" onclick="handleEdit(this.parentNode.parentNode)">Edit</button>
+                            <button class="btn btn-danger">Delete</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Ibuprofen</td>
+                        <td>Tablet</td>
+                        <td>400mg</td>
+                        <td><span class="status-badge status-draft">Draft</span></td>
+                        <td>
+                            <button class="btn btn-primary" onclick="handleEdit(this.parentNode.parentNode)">Edit</button>
+                            <button class="btn btn-danger">Delete</button>
+                        </td>
+                    </tr>
+                    <!-- Formulations will be dynamically inserted here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
